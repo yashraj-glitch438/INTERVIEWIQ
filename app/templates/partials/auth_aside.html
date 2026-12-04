@@ -1,0 +1,33 @@
+<aside class="col-lg-5 auth-aside d-flex flex-column justify-content-between gap-4">
+  <div class="d-flex align-items-center justify-content-between gap-3">
+    {% include "partials/brand_logo.html" %}
+    <a href="/" class="back-link text-decoration-none">&larr; Back to home</a>
+  </div>
+
+  <div class="auth-aside-content my-lg-auto py-lg-4">
+    <span class="aside-eyebrow">{{ aside_eyebrow }}</span>
+    <h1>{{ aside_title }}</h1>
+    <p>{{ aside_subtitle }}</p>
+
+    <ul class="aside-checklist list-unstyled mb-0">
+      {% for item in aside_points %}
+      <li>
+        <span class="check-badge" aria-hidden="true">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"></polyline>
+          </svg>
+        </span>
+        <span>{{ item }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <div class="aside-stat-card d-none d-lg-flex align-items-center justify-content-between gap-3">
+    <div>
+      <strong>{{ aside_stat_value }}</strong>
+      <span>{{ aside_stat_label }}</span>
+    </div>
+    <span class="stat-pill">{{ aside_stat_pill }}</span>
+  </div>
+</aside>

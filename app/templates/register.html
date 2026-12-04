@@ -1,0 +1,166 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Create Student Account — INTERVIEWIQ{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-0">
+  <div class="row g-0 min-vh-100">
+    {% set aside_eyebrow = "Free Student Onboarding" %}
+    {% set aside_title = "Build interview confidence before application season peaks." %}
+    {% set aside_subtitle = "Create your personalized INTERVIEWIQ profile and unlock role-calibrated mock rounds, skill tracking, and weekly study goals." %}
+    {% set aside_points = [
+      "Role-specific benchmark diagnostics from day one",
+      "Starter practice sessions & curated milestone checklist",
+      "Zero credit card required for students & new grads"
+    ] %}
+    {% set aside_stat_value = "3 Minutes" %}
+    {% set aside_stat_label = "To set up your personalized student workspace" %}
+    {% set aside_stat_pill = "Free Student Tier" %}
+    {% include "partials/auth_aside.html" %}
+
+    <main class="col-lg-7 auth-main d-flex align-items-center justify-content-center">
+      <div class="auth-card auth-card-wide w-100">
+        <div class="auth-card-header mb-4">
+          <h2>Create your account</h2>
+          <p class="mb-0">Start your interview readiness journey with INTERVIEWIQ.</p>
+        </div>
+
+        <div class="auth-alert" id="register-alert" role="alert"></div>
+
+        <form class="d-flex flex-column gap-3" id="register-form" novalidate>
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="reg-name" class="form-label">Full Name</label>
+              <input
+                type="text"
+                id="reg-name"
+                name="full_name"
+                class="form-control"
+                placeholder="Jordan Patel"
+                autocomplete="name"
+                required
+              />
+            </div>
+
+            <div class="col-sm-6">
+              <label for="reg-university" class="form-label">University / College</label>
+              <input
+                type="text"
+                id="reg-university"
+                name="university"
+                class="form-control"
+                placeholder="e.g. Georgia Tech"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-email" class="form-label">Email Address</label>
+            <input
+              type="email"
+              id="reg-email"
+              name="email"
+              class="form-control"
+              placeholder="jordan@university.edu"
+              autocomplete="email"
+              required
+            />
+          </div>
+
+          <div class="row g-3">
+            <div class="col-sm-6">
+              <label for="reg-role" class="form-label">Target Role</label>
+              <select id="reg-role" name="target_role" class="form-select">
+                <option value="Software Engineer">Software Engineer</option>
+                <option value="Full-Stack Engineer">Full-Stack Engineer</option>
+                <option value="Frontend Engineer">Frontend Engineer</option>
+                <option value="Backend Engineer">Backend Engineer</option>
+                <option value="Data & ML Engineer">Data &amp; ML Engineer</option>
+              </select>
+            </div>
+
+            <div class="col-sm-6">
+              <label for="reg-level" class="form-label">Experience Level</label>
+              <select id="reg-level" name="experience_level" class="form-select">
+                <option value="Undergraduate Student">Undergraduate Student</option>
+                <option value="Final Year / New Grad">Final Year / New Grad</option>
+                <option value="Internship Candidate">Internship Candidate</option>
+                <option value="Early Career (1-2 yrs)">Early Career (1-2 yrs)</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <div class="d-flex align-items-center justify-content-between mb-1">
+              <label for="reg-password" class="form-label mb-0">Password</label>
+              <span class="form-hint">8+ characters</span>
+            </div>
+            <div class="input-wrap">
+              <input
+                type="password"
+                id="reg-password"
+                name="password"
+                class="form-control"
+                placeholder="Create a strong password"
+                autocomplete="new-password"
+                required
+              />
+              <button
+                type="button"
+                class="toggle-password-btn"
+                id="toggle-reg-password"
+                aria-label="Show password"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+
+            <div class="strength-meter mt-2" aria-live="polite">
+              <div class="strength-bars" id="strength-bars">
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+                <span class="strength-bar"></span>
+              </div>
+              <span class="strength-text" id="strength-text">Use 8+ chars with uppercase, numbers, or symbols</span>
+            </div>
+          </div>
+
+          <div>
+            <label for="reg-confirm" class="form-label">Confirm Password</label>
+            <input
+              type="password"
+              id="reg-confirm"
+              name="confirm_password"
+              class="form-control"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              required
+            />
+          </div>
+
+          <button type="submit" class="btn btn-primary w-100 py-2.5 mt-1" id="register-submit-btn">
+            Create Student Account
+          </button>
+        </form>
+
+        <p class="auth-footer-link mb-0">
+          Already have an account? <a href="/login">Sign in here</a>
+        </p>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/register.js') }}"></script>
+{% endblock %}

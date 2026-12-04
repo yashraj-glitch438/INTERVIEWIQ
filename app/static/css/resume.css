@@ -1,0 +1,81 @@
+/* AI Resume Analyzer Styles — Dark Navy, Blue, and White */
+
+.iiq-config-alert {
+  background: rgba(29, 78, 216, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  color: var(--blue-100);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+}
+
+.iiq-config-alert code {
+  color: var(--white);
+  background: rgba(4, 9, 20, 0.65);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.dropzone-box {
+  display: block;
+  text-align: center;
+  padding: 26px 20px;
+  border-radius: var(--radius-lg);
+  border: 2px dashed rgba(96, 165, 250, 0.38);
+  background: rgba(4, 9, 20, 0.55);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.dropzone-box:hover,
+.dropzone-box.drag-over {
+  border-color: var(--blue-300);
+  background: rgba(37, 99, 235, 0.12);
+}
+
+.saved-resume-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  background: rgba(4, 9, 20, 0.52);
+  border: 1px solid var(--border-subtle);
+  cursor: pointer;
+  transition: border-color var(--transition), background-color var(--transition);
+}
+
+.saved-resume-card:hover,
+.saved-resume-card.active {
+  border-color: var(--blue-400);
+  background: rgba(37, 99, 235, 0.14);
+}
+
+.resume-subcard,
+.detail-item-card {
+  background: rgba(4, 9, 20, 0.52);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 16px;
+}
+
+.detail-item-card {
+  padding: 12px 14px;
+}
+
+.skill-chip {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(37, 99, 235, 0.18);
+  border: 1px solid rgba(96, 165, 250, 0.32);
+  color: var(--blue-100);
+}
+
+.skill-chip-gap {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(203, 213, 225, 0.25);
+  color: var(--slate-200);
+}

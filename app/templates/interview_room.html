@@ -1,0 +1,377 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}AI Interviewer — INTERVIEWIQ{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/interview.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout d-flex min-vh-100">
+  <aside
+    class="offcanvas-lg offcanvas-start dash-sidebar"
+    tabindex="-1"
+    id="dashSidebar"
+    aria-label="Dashboard Sidebar"
+  >
+    <div class="d-flex flex-column justify-content-between h-100 w-100 p-3">
+      <div>
+        <div class="d-flex align-items-center justify-content-between px-2 mb-4">
+          {% include "partials/brand_logo.html" %}
+          <button
+            type="button"
+            class="btn-close btn-close-white d-lg-none"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-label="Close sidebar"
+          ></button>
+        </div>
+
+        <nav class="nav flex-column gap-1">
+          <a href="/dashboard" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>Overview</span>
+          </a>
+          <a href="/interview" class="sidebar-link active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>AI Interviewer</span>
+          </a>
+          <a href="/resume" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Resume Analyzer</span>
+          </a>
+          <a href="/profile" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Profile &amp; Security</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer pt-3">
+        <div class="user-mini-card d-flex align-items-center gap-2 mb-3">
+          <div class="avatar-circle" id="int-avatar">IQ</div>
+          <div class="user-mini-info min-w-0">
+            <strong id="int-user-name">{{ current_user.full_name }}</strong>
+            <span id="int-user-role">{{ current_user.target_role }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm w-100" id="logout-btn">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="dash-main-wrap flex-grow-1 min-w-0 d-flex flex-column">
+    <header class="dash-topbar sticky-top px-3 px-lg-4 py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm d-lg-none px-2 py-2"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-controls="dashSidebar"
+            aria-label="Open navigation"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title mb-0" id="interview-page-title">AI Interview Simulator</h1>
+            <p class="topbar-subtitle mb-0" id="interview-page-subtitle">Adaptive one-question-at-a-time coaching powered by Gemini</p>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="panel-badge" id="gemini-status-badge">Checking AI...</span>
+          <a href="/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main
+      class="dash-content container-fluid px-3 px-lg-4 py-4"
+      id="interview-workspace"
+      data-initial-session-id="{{ initial_session_id or '' }}"
+    >
+      <!-- Clear Configuration Error Banner (never exposes any secret key) -->
+      <div class="alert iiq-config-alert d-none mb-4" id="gemini-config-alert" role="alert">
+        <div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-2">
+          <div>
+            <strong class="d-block mb-1">Gemini API Configuration Missing</strong>
+            <span id="gemini-config-message">
+              Set <code>GEMINI_API_KEY</code> in your server <code>.env</code> file (from Google AI Studio) and restart Flask to enable AI interviews.
+            </span>
+          </div>
+          <span class="cat-badge flex-shrink-0">Server-Side Key Required</span>
+        </div>
+      </div>
+
+      <!-- 1. Setup Panel -->
+      <section id="setup-panel" class="row g-4">
+        <div class="col-lg-7">
+          <article class="panel-card h-100">
+            <div class="panel-header mb-3">
+              <h2 class="mb-1">Configure Your AI Mock Interview</h2>
+              <p class="mb-0">Questions adapt in real time based on your answers and target role.</p>
+            </div>
+
+            <form id="interview-setup-form" class="d-flex flex-column gap-3">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="setup-type" class="form-label small fw-semibold text-secondary">Interview Mode</label>
+                  <select id="setup-type" class="form-select iiq-input">
+                    <option value="technical">Technical</option>
+                    <option value="behavioral">Behavioral (STAR)</option>
+                    <option value="system_design">System Design</option>
+                    <option value="mixed">Mixed Loop</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="setup-category" class="form-label small fw-semibold text-secondary">Category</label>
+                  <select id="setup-category" class="form-select iiq-input">
+                    <option value="DSA Coding">DSA Coding</option>
+                    <option value="System Design">System Design</option>
+                    <option value="Behavioral">Behavioral</option>
+                    <option value="Backend">Backend / APIs</option>
+                    <option value="Frontend">Frontend</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="setup-difficulty" class="form-label small fw-semibold text-secondary">Difficulty</label>
+                  <select id="setup-difficulty" class="form-select iiq-input">
+                    <option value="Beginner">Beginner</option>
+                    <option value="Easy">Easy</option>
+                    <option value="Medium" selected>Medium</option>
+                    <option value="Hard">Hard</option>
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="setup-questions" class="form-label small fw-semibold text-secondary">Questions</label>
+                  <select id="setup-questions" class="form-select iiq-input">
+                    <option value="3">3 Questions (~15 min)</option>
+                    <option value="5" selected>5 Questions (~30 min)</option>
+                    <option value="7">7 Questions (~40 min)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="setup-topic" class="form-label small fw-semibold text-secondary">Optional Focus Topic</label>
+                <input
+                  type="text"
+                  id="setup-topic"
+                  class="form-control iiq-input"
+                  placeholder="e.g. Hash Maps, Rate Limiting, Leadership Conflict"
+                  maxlength="120"
+                />
+              </div>
+
+              <div class="pt-1">
+                <button type="submit" class="btn btn-primary btn-lg w-100 w-sm-auto" id="start-interview-btn">
+                  Start AI Interview
+                </button>
+              </div>
+            </form>
+          </article>
+        </div>
+
+        <div class="col-lg-5">
+          <article class="panel-card h-100">
+            <div class="panel-header mb-3">
+              <h2 class="mb-1">How the AI Interviewer Works</h2>
+              <p class="mb-0">Structured 6-step adaptive loop</p>
+            </div>
+            <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small text-secondary">
+              <li class="iiq-guide-item"><strong>1. One Question at a Time:</strong> Focus cleanly on one realistic prompt with a live response timer.</li>
+              <li class="iiq-guide-item"><strong>2. Rubric Evaluation:</strong> Gemini scores Technical Accuracy, Clarity, Depth, and Structure.</li>
+              <li class="iiq-guide-item"><strong>3. Adaptive Follow-Ups:</strong> Follow-up questions probe missing tradeoffs or verify deeper understanding.</li>
+              <li class="iiq-guide-item"><strong>4. Instant Coaching &amp; Ideal Answer:</strong> Review actionable strengths, improvements, and a model answer after each turn.</li>
+              <li class="iiq-guide-item"><strong>5. Final Scorecard:</strong> Persists your complete `InterviewResult` and updates your dashboard readiness score.</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. Live One-Question-at-a-Time Interview Room -->
+      <section id="room-panel" class="d-none">
+        <div class="row g-4">
+          <div class="col-lg-8">
+            <article class="panel-card mb-4">
+              <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <div class="d-flex align-items-center gap-2">
+                  <span class="cat-badge" id="room-progress-badge">Question 1 of 5</span>
+                  <span class="score-badge" id="room-topic-badge">Topic</span>
+                  <span class="status-pill d-none" id="room-followup-badge">Adaptive Follow-Up</span>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="timer-pill" id="room-timer">00:00</span>
+                  <button type="button" class="btn btn-secondary btn-sm d-none" id="finish-early-btn">
+                    Finish Early
+                  </button>
+                </div>
+              </div>
+
+              <div class="progress iiq-progress mb-4" role="progressbar" aria-label="Interview progress">
+                <div class="progress-bar" id="room-progress-bar" style="width: 20%"></div>
+              </div>
+
+              <div class="question-prompt-box mb-4">
+                <span class="aside-eyebrow d-block mb-2">Interviewer Prompt</span>
+                <p class="question-text mb-0" id="current-question-text">Generating question...</p>
+              </div>
+
+              <!-- Answer Form -->
+              <form id="answer-form" class="d-flex flex-column gap-3">
+                <div>
+                  <div class="d-flex align-items-center justify-content-between mb-1">
+                    <label for="answer-input" class="form-label small fw-semibold text-secondary mb-0">Your Answer</label>
+                    <button type="button" class="btn btn-secondary btn-sm d-none" id="voice-btn">
+                      Voice Input
+                    </button>
+                  </div>
+                  <textarea
+                    id="answer-input"
+                    class="form-control iiq-input"
+                    rows="6"
+                    placeholder="Structure your thought process clearly: explain your approach, tradeoffs, edge cases, or STAR impact..."
+                    required
+                  ></textarea>
+                </div>
+
+                <div class="d-flex flex-wrap justify-content-end gap-2">
+                  <button type="submit" class="btn btn-primary" id="submit-answer-btn">
+                    Submit &amp; Evaluate Answer
+                  </button>
+                </div>
+              </form>
+
+              <!-- Immediate Turn Evaluation Card -->
+              <div id="turn-feedback-box" class="d-none mt-4 pt-4 border-top border-secondary-subtle">
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                  <h3 class="h5 fw-bold mb-0">AI Evaluation &amp; Feedback</h3>
+                  <span class="score-badge fs-6" id="eval-score-badge">85/100</span>
+                </div>
+
+                <div class="row g-2 mb-3" id="eval-subscores"></div>
+
+                <p class="text-light small mb-3" id="eval-ai-feedback"></p>
+
+                <div class="row g-3 mb-3">
+                  <div class="col-md-6">
+                    <div class="feedback-subcard h-100">
+                      <strong class="d-block text-info small mb-2">Strengths</strong>
+                      <ul class="small text-secondary mb-0 ps-3" id="eval-strengths"></ul>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="feedback-subcard h-100">
+                      <strong class="d-block text-info small mb-2">Areas to Improve</strong>
+                      <ul class="small text-secondary mb-0 ps-3" id="eval-improvements"></ul>
+                    </div>
+                  </div>
+                </div>
+
+                <details class="ideal-answer-box mb-3">
+                  <summary class="small fw-semibold text-info">View Model / Ideal Answer</summary>
+                  <p class="small text-secondary mt-2 mb-0" id="eval-ideal-answer"></p>
+                </details>
+
+                <div class="d-flex justify-content-end">
+                  <button type="button" class="btn btn-primary" id="next-question-btn">
+                    Proceed to Next Question &rarr;
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Session Transcript Sidebar -->
+          <div class="col-lg-4">
+            <article class="panel-card h-100">
+              <div class="panel-header mb-3">
+                <h2 class="mb-1">Completed Turns</h2>
+                <p class="mb-0" id="room-session-title">Active Session</p>
+              </div>
+              <div id="turn-history-list" class="d-flex flex-column gap-2">
+                <p class="empty-note mb-0">Answered questions and scores appear here.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. Final Scorecard Panel -->
+      <section id="result-panel" class="d-none">
+        <article class="panel-card mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div>
+              <span class="rec-pill mb-2" id="result-verdict-pill">Strong Hire</span>
+              <h2 class="h3 fw-bold mb-1" id="result-title">Interview Complete</h2>
+              <p class="text-secondary mb-0" id="result-summary"></p>
+            </div>
+            <div class="text-md-end">
+              <div class="kpi-value mb-1" id="result-overall-score">--<span>/100</span></div>
+              <a href="/interview" class="btn btn-primary btn-sm">Start New AI Interview</a>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-4" id="result-dimension-cards"></div>
+
+          <div class="row g-3 mb-4">
+            <div class="col-md-4">
+              <div class="feedback-subcard h-100">
+                <strong class="d-block text-info small mb-2">Key Strengths</strong>
+                <ul class="small text-secondary mb-0 ps-3" id="result-strengths"></ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="feedback-subcard h-100">
+                <strong class="d-block text-info small mb-2">Priority Weaknesses</strong>
+                <ul class="small text-secondary mb-0 ps-3" id="result-weaknesses"></ul>
+              </div>
+            </div>
+            <div class="col-md-4">
+              <div class="feedback-subcard h-100">
+                <strong class="d-block text-info small mb-2">Study Recommendations</strong>
+                <ul class="small text-secondary mb-0 ps-3" id="result-recommendations"></ul>
+              </div>
+            </div>
+          </div>
+
+          <h3 class="h5 fw-bold mb-3">Question-by-Question Review</h3>
+          <div id="result-qa-review" class="d-flex flex-column gap-3"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/interview_room.js') }}"></script>
+{% endblock %}

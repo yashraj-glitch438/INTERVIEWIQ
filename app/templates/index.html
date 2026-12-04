@@ -1,0 +1,369 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}INTERVIEWIQ — AI-Powered Student Interview Readiness Platform{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}" />
+{% endblock %}
+
+{% block content %}
+<header class="site-header sticky-top" id="site-header">
+  <nav class="navbar navbar-expand-lg navbar-dark py-2" aria-label="Primary Navigation">
+    <div class="container">
+      {% include "partials/brand_logo.html" %}
+
+      <button
+        class="navbar-toggler iiq-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#landingNavbar"
+        aria-controls="landingNavbar"
+        aria-expanded="false"
+        aria-label="Toggle navigation menu"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+
+      <div class="collapse navbar-collapse" id="landingNavbar">
+        <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-lg-3">
+          <li class="nav-item">
+            <a class="nav-link" href="#features">Features</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#tracks">Role Tracks</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#workflow">How It Works</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#outcomes">Student Stories</a>
+          </li>
+        </ul>
+
+        <div class="d-flex flex-column flex-lg-row gap-2 pt-2 pt-lg-0">
+          <a href="/login" class="btn btn-secondary btn-sm">Sign In</a>
+          <a href="/register" class="btn btn-primary btn-sm">Get Started Free</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container">
+      <div class="row align-items-center g-5">
+        <div class="col-lg-6 col-xl-7 hero-copy">
+          <span class="hero-pill">
+            <span class="pill-dot"></span>
+            Built for CS Students, Interns &amp; New Grads
+          </span>
+          <h1>Ace Your Next Tech Interview with <span class="text-gradient">Precision AI Coaching</span></h1>
+          <p class="hero-subtitle">
+            Practice realistic coding, system design, and behavioral rounds in a structured workspace. Get instant rubric scoring, follow-up probes, and a live readiness score before interview day.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mb-4">
+            <a href="/register" class="btn btn-primary btn-lg">
+              Start Free Practice
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </a>
+            <a href="/login" class="btn btn-secondary btn-lg">Student Sign In</a>
+          </div>
+
+          <div class="hero-metrics d-flex flex-wrap align-items-center gap-4 pt-4">
+            <div class="metric-item">
+              <strong>45,000+</strong>
+              <span>Mock rounds completed</span>
+            </div>
+            <div class="metric-divider d-none d-sm-block" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>92%</strong>
+              <span>Offer confidence boost</span>
+            </div>
+            <div class="metric-divider d-none d-sm-block" aria-hidden="true"></div>
+            <div class="metric-item">
+              <strong>4.9/5</strong>
+              <span>Campus career rating</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive SaaS Product Preview Card -->
+        <div class="col-lg-6 col-xl-5" id="tracks">
+          <div class="preview-card">
+            <div class="d-flex align-items-center justify-content-between mb-3">
+              <div class="preview-dots" aria-hidden="true">
+                <span></span><span></span><span></span>
+              </div>
+              <span class="preview-badge">Live AI Readiness Preview</span>
+            </div>
+
+            <div class="preview-tabs" role="tablist" aria-label="Interview role tracks">
+              <button type="button" class="track-tab active" data-track="swe" role="tab" aria-selected="true">Software Eng</button>
+              <button type="button" class="track-tab" data-track="data" role="tab" aria-selected="false">Data &amp; ML</button>
+              <button type="button" class="track-tab" data-track="pm" role="tab" aria-selected="false">Behavioral</button>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-between gap-3 mb-3">
+              <div>
+                <p class="preview-label mb-1" id="preview-role-title">Full-Stack Software Engineer Track</p>
+                <h2 class="preview-score mb-0"><span id="preview-score-value">88</span><span>/100</span></h2>
+                <p class="preview-delta mb-0" id="preview-delta">+11 pts over last 7 days</p>
+              </div>
+              <div class="score-ring" aria-hidden="true">
+                <svg viewBox="0 0 80 80">
+                  <circle class="ring-bg" cx="40" cy="40" r="34"></circle>
+                  <circle class="ring-fg" id="preview-ring" cx="40" cy="40" r="34"></circle>
+                </svg>
+                <span id="preview-ring-label">88%</span>
+              </div>
+            </div>
+
+            <div class="preview-bars" id="preview-bars">
+              <div class="bar-row">
+                <div class="bar-label"><span>Algorithms &amp; Complexity</span><strong>90%</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 90%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><span>System Architecture</span><strong>84%</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 84%"></div></div>
+              </div>
+              <div class="bar-row">
+                <div class="bar-label"><span>Structured Communication</span><strong>89%</strong></div>
+                <div class="bar-track"><div class="bar-fill" style="width: 89%"></div></div>
+              </div>
+            </div>
+
+            <div class="preview-insight">
+              <span class="insight-tag">AI Coach Tip</span>
+              <p class="mb-0" id="preview-tip-text">Strong edge-case analysis on hash map lookups. Clarify space complexity tradeoffs before coding.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust Strip -->
+  <section class="trust-strip" aria-label="Target hiring benchmarks">
+    <div class="container text-center">
+      <p class="trust-caption">CALIBRATED FOR TECHNICAL INTERVIEW RUBRICS USED ACROSS</p>
+      <div class="trust-logos d-flex flex-wrap justify-content-center gap-3 gap-md-5">
+        <span>Cloud Infrastructure</span>
+        <span>FinTech Systems</span>
+        <span>AI &amp; ML Labs</span>
+        <span>Enterprise SaaS</span>
+        <span>Campus Placements</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section class="section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Platform Capabilities</span>
+        <h2>Everything You Need to Move from Practice to Offer</h2>
+        <p>Focused interview simulation modules designed to expose blind spots early and track measurable improvement.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="16 18 22 12 16 6"></polyline>
+                <polyline points="8 6 2 12 8 18"></polyline>
+              </svg>
+            </div>
+            <h3>Adaptive Technical Rounds</h3>
+            <p class="mb-0">Dynamic follow-up questions adjust to your solution efficiency, edge-case coverage, and time complexity explanations.</p>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+              </svg>
+            </div>
+            <h3>STAR Behavioral Coaching</h3>
+            <p class="mb-0">Turn vague project stories into crisp Situation-Task-Action-Result answers with quantified impact metrics.</p>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+                <path d="M3 9h18"></path>
+                <path d="M9 21V9"></path>
+              </svg>
+            </div>
+            <h3>System Design Blueprints</h3>
+            <p class="mb-0">Practice caching, sharding, rate limiting, and API design tradeoffs tailored for internship and new-grad expectations.</p>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="18" y1="20" x2="18" y2="10"></line>
+                <line x1="12" y1="20" x2="12" y2="4"></line>
+                <line x1="6" y1="20" x2="6" y2="14"></line>
+              </svg>
+            </div>
+            <h3>Live Readiness Analytics</h3>
+            <p class="mb-0">Monitor category-by-category mastery, daily streaks, and weak-topic drills inside your unified student dashboard.</p>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <polyline points="12 6 12 12 16 14"></polyline>
+              </svg>
+            </div>
+            <h3>Timed Pressure Simulations</h3>
+            <p class="mb-0">Build pacing muscle memory with 25-minute and 45-minute realistic interview timers and structured checkpoints.</p>
+          </article>
+        </div>
+
+        <div class="col-md-6 col-lg-4">
+          <article class="feature-card h-100">
+            <div class="feature-icon">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+              </svg>
+            </div>
+            <h3>Rubric-Verified Feedback</h3>
+            <p class="mb-0">Every mock session ends with actionable rubric scores across correctness, clarity, scalability, and ownership.</p>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workflow Section -->
+  <section class="section section-alt" id="workflow">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">How It Works</span>
+        <h2>Three Steps to Interview Confidence</h2>
+        <p>Go from scattered problem solving to a structured, measurable prep plan in minutes.</p>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <div class="step-card h-100">
+            <span class="step-num">01</span>
+            <h3>Set Your Target Role</h3>
+            <p class="mb-0">Create your student profile and choose your target track—Software Engineering, Frontend, Backend, or Data &amp; ML.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="step-card h-100">
+            <span class="step-num">02</span>
+            <h3>Run Timed AI Mocks</h3>
+            <p class="mb-0">Complete guided coding, architecture, or behavioral simulations with realistic interviewer follow-ups.</p>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="step-card h-100">
+            <span class="step-num">03</span>
+            <h3>Close Skill Gaps Fast</h3>
+            <p class="mb-0">Review your dashboard skill breakdown and complete targeted study goals until your readiness score peaks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="section" id="outcomes">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-eyebrow">Student Outcomes</span>
+        <h2>Trusted by Ambitious Candidates</h2>
+      </div>
+
+      <div class="row g-4">
+        <div class="col-md-4">
+          <blockquote class="testimonial-card h-100 mb-0">
+            <p>"Seeing my system design and communication scores side-by-side showed me exactly why I was stalling in final rounds. Raised my readiness score from 68 to 89 in three weeks."</p>
+            <footer>
+              <strong>Priya Nair</strong>
+              <span>B.Tech CS &middot; Incoming SDE Intern</span>
+            </footer>
+          </blockquote>
+        </div>
+
+        <div class="col-md-4">
+          <blockquote class="testimonial-card h-100 mb-0">
+            <p>"The behavioral STAR breakdowns helped me structure my capstone project stories clearly without rambling under time pressure."</p>
+            <footer>
+              <strong>Marcus Rivera</strong>
+              <span>M.S. Software Engineering &middot; New Grad</span>
+            </footer>
+          </blockquote>
+        </div>
+
+        <div class="col-md-4">
+          <blockquote class="testimonial-card h-100 mb-0">
+            <p>"Clean dashboard, focused daily goals, and zero fluff. It felt like having a senior engineer run a mock loop with me every evening."</p>
+            <footer>
+              <strong>Hannah Kim</strong>
+              <span>Computer Science Senior &middot; Backend Track</span>
+            </footer>
+          </blockquote>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bottom CTA -->
+  <section class="cta-section">
+    <div class="container">
+      <div class="cta-banner d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-4">
+        <div class="cta-content">
+          <h2>Ready to Benchmark Your Interview Readiness?</h2>
+          <p class="mb-0">Join INTERVIEWIQ for free and unlock your personalized student dashboard today.</p>
+        </div>
+        <div class="d-flex flex-wrap gap-3 flex-shrink-0">
+          <a href="/register" class="btn btn-white btn-lg">Create Free Account</a>
+          <a href="/login" class="btn btn-secondary btn-lg">Sign In</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-4">
+    <div class="footer-brand">
+      {% include "partials/brand_logo.html" %}
+      <p class="mb-0">Structured AI interview readiness for students and early-career engineers.</p>
+    </div>
+
+    <div class="footer-links d-flex flex-wrap gap-4">
+      <a href="#features">Features</a>
+      <a href="/login">Student Login</a>
+      <a href="/register">Register</a>
+      <a href="/dashboard">Dashboard</a>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}"></script>
+{% endblock %}

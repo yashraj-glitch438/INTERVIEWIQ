@@ -1,0 +1,289 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}AI Resume Analyzer — INTERVIEWIQ{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='css/resume.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout d-flex min-vh-100">
+  <aside
+    class="offcanvas-lg offcanvas-start dash-sidebar"
+    tabindex="-1"
+    id="dashSidebar"
+    aria-label="Dashboard Sidebar"
+  >
+    <div class="d-flex flex-column justify-content-between h-100 w-100 p-3">
+      <div>
+        <div class="d-flex align-items-center justify-content-between px-2 mb-4">
+          {% include "partials/brand_logo.html" %}
+          <button
+            type="button"
+            class="btn-close btn-close-white d-lg-none"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-label="Close sidebar"
+          ></button>
+        </div>
+
+        <nav class="nav flex-column gap-1">
+          <a href="/dashboard" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>Overview</span>
+          </a>
+          <a href="/interview" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>AI Interviewer</span>
+          </a>
+          <a href="/resume" class="sidebar-link active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Resume Analyzer</span>
+          </a>
+          <a href="/profile" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Profile &amp; Security</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer pt-3">
+        <div class="user-mini-card d-flex align-items-center gap-2 mb-3">
+          <div class="avatar-circle" id="res-avatar">IQ</div>
+          <div class="user-mini-info min-w-0">
+            <strong id="res-user-name">{{ current_user.full_name }}</strong>
+            <span id="res-user-role">{{ current_user.target_role }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm w-100" id="logout-btn">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="dash-main-wrap flex-grow-1 min-w-0 d-flex flex-column">
+    <header class="dash-topbar sticky-top px-3 px-lg-4 py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm d-lg-none px-2 py-2"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-controls="dashSidebar"
+            aria-label="Open navigation"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title mb-0">AI Resume Analyzer</h1>
+            <p class="topbar-subtitle mb-0">Extract Skills, Education, Projects &amp; Experience and generate resume-based interview questions</p>
+          </div>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="panel-badge" id="resume-ai-badge">Checking AI...</span>
+          <a href="/dashboard" class="btn btn-secondary btn-sm">Dashboard</a>
+        </div>
+      </div>
+    </header>
+
+    <main class="dash-content container-fluid px-3 px-lg-4 py-4">
+      <div class="alert iiq-config-alert d-none mb-4" id="resume-config-alert" role="alert">
+        <strong class="d-block mb-1">Gemini API Configuration Missing</strong>
+        <span id="resume-config-message">
+          Set <code>GEMINI_API_KEY</code> in your server <code>.env</code> file to analyze resumes and generate questions.
+        </span>
+      </div>
+
+      <div class="row g-4 mb-4">
+        <!-- Upload Card -->
+        <div class="col-lg-7">
+          <article class="panel-card h-100">
+            <div class="panel-header mb-3">
+              <h2 class="mb-1">Upload PDF or DOCX Resume</h2>
+              <p class="mb-0">Stored privately on the server and parsed securely (max 5 MB).</p>
+            </div>
+
+            <form id="resume-upload-form" class="d-flex flex-column gap-3" enctype="multipart/form-data">
+              <label class="dropzone-box" for="resume-file-input" id="resume-dropzone">
+                <input
+                  type="file"
+                  id="resume-file-input"
+                  name="resume"
+                  accept=".pdf,.docx,application/pdf"
+                  class="d-none"
+                  required
+                />
+                <span class="rec-pill mb-2">PDF / DOCX Upload</span>
+                <strong class="d-block text-white mb-1" id="selected-file-label">
+                  Choose a PDF resume or drag &amp; drop here
+                </strong>
+                <span class="small text-secondary">Text-based PDF or DOCX recommended</span>
+              </label>
+
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="resume-target-role" class="form-label small fw-semibold text-secondary">Target Role</label>
+                  <input
+                    type="text"
+                    id="resume-target-role"
+                    class="form-control iiq-input"
+                    value="{{ current_user.target_role }}"
+                    placeholder="e.g. Software Engineer"
+                  />
+                </div>
+                <div class="col-sm-6">
+                  <label for="resume-jd" class="form-label small fw-semibold text-secondary">Optional Job Description</label>
+                  <input
+                    type="text"
+                    id="resume-jd"
+                    class="form-control iiq-input"
+                    placeholder="Paste key role requirements (optional)"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <button type="submit" class="btn btn-primary" id="upload-resume-btn">
+                  Analyze Resume &amp; Generate Questions
+                </button>
+              </div>
+            </form>
+          </article>
+        </div>
+
+        <!-- Saved Resumes List -->
+        <div class="col-lg-5">
+          <article class="panel-card h-100">
+            <div class="panel-header d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <h2 class="mb-1">Uploaded Resumes</h2>
+                <p class="mb-0">Select a resume to inspect extracted details</p>
+              </div>
+              <span class="panel-badge" id="resume-count-badge">0 files</span>
+            </div>
+
+            <div id="saved-resumes-list" class="d-flex flex-column gap-2">
+              <p class="empty-note mb-0">No resumes uploaded yet.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Analysis Report Section -->
+      <section id="resume-report-section" class="d-none">
+        <article class="panel-card mb-4">
+          <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+            <div>
+              <span class="rec-pill mb-2" id="rep-role-badge">Target Role</span>
+              <h2 class="h4 fw-bold mb-1" id="rep-filename">Resume Report</h2>
+              <p class="text-secondary small mb-0" id="rep-summary"></p>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <div class="text-md-end">
+                <span class="small text-secondary d-block">ATS Alignment</span>
+                <div class="kpi-value mb-0" id="rep-ats-score">--<span>/100</span></div>
+              </div>
+              <button type="button" class="btn btn-primary" id="start-resume-interview-btn">
+                Start Resume-Based AI Interview &rarr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Extracted Skills & Keywords -->
+          <div class="row g-3 mb-4">
+            <div class="col-lg-6">
+              <div class="resume-subcard h-100">
+                <h3 class="h6 fw-bold text-info mb-2">Extracted Skills</h3>
+                <div id="rep-skills" class="d-flex flex-wrap gap-2"></div>
+              </div>
+            </div>
+            <div class="col-lg-6">
+              <div class="resume-subcard h-100">
+                <h3 class="h6 fw-bold text-info mb-2">Keyword Match &amp; Gaps</h3>
+                <div class="mb-2">
+                  <span class="small text-secondary d-block mb-1">Matched:</span>
+                  <div id="rep-matched" class="d-flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                  <span class="small text-secondary d-block mb-1">Missing / To Strengthen:</span>
+                  <div id="rep-missing" class="d-flex flex-wrap gap-2"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Education, Projects, Experience -->
+          <div class="row g-3 mb-4">
+            <div class="col-lg-4">
+              <div class="resume-subcard h-100">
+                <h3 class="h6 fw-bold text-info mb-3">Education</h3>
+                <div id="rep-education" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="resume-subcard h-100">
+                <h3 class="h6 fw-bold text-info mb-3">Projects</h3>
+                <div id="rep-projects" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+            <div class="col-lg-4">
+              <div class="resume-subcard h-100">
+                <h3 class="h6 fw-bold text-info mb-3">Experience</h3>
+                <div id="rep-experience" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tailored Resume-Based Interview Questions -->
+          <div class="resume-subcard mb-3">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+              <div>
+                <h3 class="h5 fw-bold mb-0">Tailored Resume-Based Interview Questions</h3>
+                <p class="small text-secondary mb-0">Generated directly from your extracted projects, skills, and experience</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="regen-questions-btn">
+                Regenerate Questions
+              </button>
+            </div>
+            <div id="rep-questions" class="d-flex flex-column gap-2"></div>
+          </div>
+
+          <!-- Improvement Suggestions -->
+          <div class="resume-subcard">
+            <h3 class="h6 fw-bold text-info mb-2">Resume Improvement Suggestions</h3>
+            <ul id="rep-suggestions" class="small text-secondary mb-0 ps-3"></ul>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/resume_analyzer.js') }}"></script>
+{% endblock %}

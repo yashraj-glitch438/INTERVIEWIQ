@@ -1,0 +1,218 @@
+{% extends "layouts/base.html" %}
+
+{% block title %}Profile &amp; Security — INTERVIEWIQ{% endblock %}
+{% block body_class %}dash-body{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}" />
+{% endblock %}
+
+{% block content %}
+<div class="dash-layout d-flex min-vh-100">
+  <aside
+    class="offcanvas-lg offcanvas-start dash-sidebar"
+    tabindex="-1"
+    id="dashSidebar"
+    aria-label="Dashboard Sidebar"
+  >
+    <div class="d-flex flex-column justify-content-between h-100 w-100 p-3">
+      <div>
+        <div class="d-flex align-items-center justify-content-between px-2 mb-4">
+          {% include "partials/brand_logo.html" %}
+          <button
+            type="button"
+            class="btn-close btn-close-white d-lg-none"
+            data-bs-dismiss="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-label="Close sidebar"
+          ></button>
+        </div>
+
+        <nav class="nav flex-column gap-1">
+          <a href="/dashboard" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="7" height="9"></rect>
+              <rect x="14" y="3" width="7" height="5"></rect>
+              <rect x="14" y="12" width="7" height="9"></rect>
+              <rect x="3" y="16" width="7" height="5"></rect>
+            </svg>
+            <span>Overview</span>
+          </a>
+          <a href="/interview" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>AI Interviewer</span>
+          </a>
+          <a href="/resume" class="sidebar-link">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Resume Analyzer</span>
+          </a>
+          <a href="/profile" class="sidebar-link active">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Profile &amp; Security</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="sidebar-footer pt-3">
+        <div class="user-mini-card d-flex align-items-center gap-2 mb-3">
+          <div class="avatar-circle" id="profile-avatar">IQ</div>
+          <div class="user-mini-info min-w-0">
+            <strong id="profile-sidebar-name">{{ current_user.full_name }}</strong>
+            <span id="profile-sidebar-role">{{ current_user.target_role }}</span>
+          </div>
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm w-100" id="logout-btn">
+          Sign Out
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="dash-main-wrap flex-grow-1 min-w-0 d-flex flex-column">
+    <header class="dash-topbar sticky-top px-3 px-lg-4 py-3">
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+        <div class="d-flex align-items-center gap-3">
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm d-lg-none px-2 py-2"
+            data-bs-toggle="offcanvas"
+            data-bs-target="#dashSidebar"
+            aria-controls="dashSidebar"
+            aria-label="Open navigation"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div>
+            <h1 class="topbar-title mb-0">Profile &amp; Account Security</h1>
+            <p class="topbar-subtitle mb-0">Manage your target interview track and password</p>
+          </div>
+        </div>
+        <a href="/dashboard" class="btn btn-secondary btn-sm">&larr; Back to Dashboard</a>
+      </div>
+    </header>
+
+    <main class="dash-content container-fluid px-3 px-lg-4 py-4">
+      <div class="row g-4">
+        <!-- Profile Details -->
+        <div class="col-lg-7">
+          <section class="panel-card h-100">
+            <div class="panel-header mb-3">
+              <h2 class="mb-1">Student Profile</h2>
+              <p class="mb-0">Keep your target role and academic details updated</p>
+            </div>
+
+            <form id="profile-form" class="d-flex flex-column gap-3">
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="prof-name" class="form-label small fw-semibold text-secondary">Full Name</label>
+                  <input
+                    type="text"
+                    id="prof-name"
+                    class="form-control iiq-input"
+                    value="{{ current_user.full_name }}"
+                    required
+                  />
+                </div>
+                <div class="col-sm-6">
+                  <label for="prof-email" class="form-label small fw-semibold text-secondary">Email</label>
+                  <input
+                    type="email"
+                    id="prof-email"
+                    class="form-control iiq-input"
+                    value="{{ current_user.email }}"
+                    disabled
+                  />
+                </div>
+              </div>
+
+              <div class="row g-3">
+                <div class="col-sm-6">
+                  <label for="prof-role" class="form-label small fw-semibold text-secondary">Target Role</label>
+                  <select id="prof-role" class="form-select iiq-input">
+                    {% for role in ["Software Engineer", "Full-Stack Engineer", "Frontend Engineer", "Backend Engineer", "Data & ML Engineer"] %}
+                    <option value="{{ role }}" {% if current_user.target_role == role %}selected{% endif %}>{{ role }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div class="col-sm-6">
+                  <label for="prof-level" class="form-label small fw-semibold text-secondary">Experience Level</label>
+                  <select id="prof-level" class="form-select iiq-input">
+                    {% for lvl in ["Undergraduate Student", "Final Year / New Grad", "Internship Candidate", "Early Career (1-2 yrs)", "Student / New Grad"] %}
+                    <option value="{{ lvl }}" {% if current_user.experience_level == lvl %}selected{% endif %}>{{ lvl }}</option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="prof-university" class="form-label small fw-semibold text-secondary">University / College</label>
+                <input
+                  type="text"
+                  id="prof-university"
+                  class="form-control iiq-input"
+                  value="{{ current_user.university }}"
+                  placeholder="e.g. Georgia Tech"
+                />
+              </div>
+
+              <div class="pt-1">
+                <button type="submit" class="btn btn-primary" id="save-profile-btn">Save Profile Changes</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <!-- Change Password -->
+        <div class="col-lg-5">
+          <section class="panel-card h-100">
+            <div class="panel-header mb-3">
+              <h2 class="mb-1">Security &amp; Password</h2>
+              <p class="mb-0">Protected with salted scrypt password hashing</p>
+            </div>
+
+            <form id="password-form" class="d-flex flex-column gap-3">
+              <div>
+                <label for="pw-current" class="form-label small fw-semibold text-secondary">Current Password</label>
+                <input type="password" id="pw-current" class="form-control iiq-input" autocomplete="current-password" required />
+              </div>
+
+              <div>
+                <label for="pw-new" class="form-label small fw-semibold text-secondary">New Password</label>
+                <input type="password" id="pw-new" class="form-control iiq-input" autocomplete="new-password" required />
+                <div class="form-text text-secondary">Minimum 8 characters with letters and numbers.</div>
+              </div>
+
+              <div>
+                <label for="pw-confirm" class="form-label small fw-semibold text-secondary">Confirm New Password</label>
+                <input type="password" id="pw-confirm" class="form-control iiq-input" autocomplete="new-password" required />
+              </div>
+
+              <div class="pt-1">
+                <button type="submit" class="btn btn-secondary" id="save-password-btn">Update Password</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/profile.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,103 @@
+/* AI Interview Room Styles — Dark Navy, Blue, and White */
+
+.iiq-config-alert {
+  background: rgba(29, 78, 216, 0.16);
+  border: 1px solid rgba(147, 197, 253, 0.45);
+  color: var(--blue-100);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+}
+
+.iiq-config-alert code {
+  color: var(--white);
+  background: rgba(4, 9, 20, 0.65);
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+
+.iiq-guide-item {
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: rgba(4, 9, 20, 0.45);
+  border: 1px solid var(--border-subtle);
+}
+
+.iiq-guide-item strong {
+  color: var(--white);
+}
+
+.iiq-progress {
+  height: 8px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-pill);
+}
+
+.iiq-progress .progress-bar {
+  background: linear-gradient(90deg, var(--blue-600), var(--blue-300));
+  border-radius: var(--radius-pill);
+  transition: width 0.35s ease;
+}
+
+.timer-pill {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--blue-200);
+  background: rgba(14, 32, 66, 0.85);
+  border: 1px solid var(--border-strong);
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+}
+
+.question-prompt-box {
+  background: linear-gradient(160deg, rgba(14, 32, 66, 0.85), rgba(4, 9, 20, 0.88));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+
+.aside-eyebrow {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--blue-300);
+}
+
+.question-text {
+  font-size: 1.08rem;
+  line-height: 1.6;
+  color: var(--white);
+  font-weight: 500;
+}
+
+.feedback-subcard,
+.ideal-answer-box,
+.history-turn-card {
+  background: rgba(4, 9, 20, 0.52);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+.ideal-answer-box summary {
+  cursor: pointer;
+}
+
+.subscore-chip {
+  background: rgba(14, 32, 66, 0.75);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+}
+
+.subscore-chip span {
+  display: block;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.subscore-chip strong {
+  font-size: 1.15rem;
+  color: var(--white);
+}
